@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shelfwise · Library Desk</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<aside class="rail">
+  <div class="brand">
+    <img src="logo.svg" alt="" width="34" height="34">
+    <div>
+      <strong>Shelfwise</strong>
+      <span>Library desk</span>
+    </div>
+  </div>
+
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab is-active" data-view="catalogue">Catalogue</button>
+    <button class="tab" data-view="loans">Loans <em id="overdueBadge" hidden></em></button>
+    <button class="tab" data-view="members">Members</button>
+    <button class="tab" data-view="reports">Reports</button>
+  </nav>
+
+  <p class="rail-foot" id="today"></p>
+</aside>
+
+<main>
+
+  <!-- CATALOGUE -->
+  <section class="view is-shown" id="view-catalogue">
+    <header class="view-head">
+      <div>
+        <h1>Catalogue</h1>
+        <p class="sub" id="catalogueCount"></p>
+      </div>
+      <button class="btn btn-ink" id="openAddItem">+ New item</button>
+    </header>
+
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Search title, author or id…" autocomplete="off">
+      <div class="chips" id="showFilter">
+        <button class="chip is-on" data-show="all">All</button>
+        <button class="chip" data-show="available">On shelf</button>
+        <button class="chip" data-show="loaned">Lent out</button>
+        <button class="chip" data-show="BOOK">Books</button>
+        <button class="chip" data-show="MAGAZINE">Magazines</button>
+      </div>
+    </div>
+
+    <ol class="shelf" id="itemList"></ol>
+  </section>
+
+  <!-- LOANS -->
+  <section class="view" id="view-loans">
+    <header class="view-head">
+      <div>
+        <h1>Loans</h1>
+        <p class="sub">Books are lent for 14 days, magazines for 7. Late returns cost ₹5 a day.</p>
+      </div>
+    </header>
+    <div class="table-wrap">
+      <table class="ledger">
+        <thead>
+          <tr><th>Item</th><th>Borrower</th><th>Lent on</th><th>Due</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody id="loanRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- MEMBERS -->
+  <section class="view" id="view-members">
+    <header class="view-head">
+      <div>
+        <h1>Members</h1>
+        <p class="sub">Each member can hold up to 3 items at a time.</p>
+      </div>
+    </header>
+    <form class="inline-form" id="memberForm">
+      <input name="name" placeholder="Full name of new member" required maxlength="60">
+      <button class="btn btn-ink">Register</button>
+    </form>
+    <div class="cards" id="memberCards"></div>
+  </section>
+
+  <!-- REPORTS -->
+  <section class="view" id="view-reports">
+    <header class="view-head">
+      <div>
+        <h1>Reports</h1>
+        <p class="sub">A snapshot of the collection right now.</p>
+      </div>
+    </header>
+    <div class="figures" id="figures"></div>
+    <div class="report-grid">
+      <div class="panel">
+        <h2>Books by genre</h2>
+        <div id="genreBars" class="bars"></div>
+      </div>
+      <div class="panel">
+        <h2>Shelf status</h2>
+        <div id="statusBar"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Add item dialog -->
+<dialog id="itemDialog">
+  <form method="dialog" id="itemForm" class="dialog-body">
+    <h2>Add to catalogue</h2>
+    <div class="segmented" role="radiogroup">
+      <label><input type="radio" name="type" value="BOOK" checked> Book</label>
+      <label><input type="radio" name="type" value="MAGAZINE"> Magazine</label>
+    </div>
+    <label class="field">Title <input name="title" required maxlength="80"></label>
+    <div class="book-only">
+      <label class="field">Author <input name="author" maxlength="60"></label>
+      <label class="field">Genre <select name="genre" id="genreSelect"></select></label>
+    </div>
+    <div class="row">
+      <label class="field">Year <input name="year" type="number" required min="1000" max="2100"></label>
+      <label class="field mag-only" hidden>Issue no. <input name="issue" type="number" min="1"></label>
+    </div>
+    <p class="form-error" id="itemError"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-ink" value="save">Add item</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Lend dialog -->
+<dialog id="lendDialog">
+  <form method="dialog" id="lendForm" class="dialog-body">
+    <h2>Lend item</h2>
+    <p class="lend-title" id="lendTitle"></p>
+    <label class="field">Borrower <select name="memberId" id="lendMember" required></select></label>
+    <p class="hint" id="lendHint"></p>
+    <p class="form-error" id="lendError"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-ink" value="lend">Lend</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

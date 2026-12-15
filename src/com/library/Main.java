@@ -8,7 +8,8 @@ import com.library.model.Loan;
 import com.library.model.Magazine;
 import com.library.model.Member;
 import com.library.service.LibraryService;
-import com.library.util.FileStorage;
+import com.library.util.Storage;
+import com.library.util.StorageFactory;
 import com.library.util.SampleData;
 
 import java.io.IOException;
@@ -24,10 +25,8 @@ import java.util.Scanner;
  */
 public class Main {
 
-    private static final String DATA_FOLDER = "data";
-
     private final LibraryService library = new LibraryService();
-    private final FileStorage storage = new FileStorage(DATA_FOLDER);
+    private final Storage storage = StorageFactory.create();
     private final Scanner in = new Scanner(System.in);
 
     public static void main(String[] args) {
@@ -161,7 +160,7 @@ public class Main {
     private void loadOrSeed() {
         try {
             if (storage.load(library)) {
-                System.out.println("Loaded saved data from '" + DATA_FOLDER + "'.");
+                System.out.println("Loaded saved data from " + storage.describe() + ".");
                 return;
             }
         } catch (IOException e) {
@@ -173,7 +172,7 @@ public class Main {
     private void save() {
         try {
             storage.save(library);
-            System.out.println("Saved to '" + DATA_FOLDER + "'.");
+            System.out.println("Saved to " + storage.describe() + ".");
         } catch (IOException e) {
             System.out.println("Could not save: " + e.getMessage());
         }

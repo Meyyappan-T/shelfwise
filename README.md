@@ -1,6 +1,6 @@
 # Shelfwise – Library Management System
 
-Shelfwise is a library desk app written in core Java. It runs in the browser using the HTTP server that comes with the JDK, so there are no frameworks, no Maven, and no external libraries. A console version of the same system is included too.
+Shelfwise is a library desk app written in core Java. It runs in the browser using the HTTP server that comes with the JDK, so there are no frameworks, no Maven, and no external libraries. Data is stored in **MySQL** through JDBC, with CSV files as a fallback when no database is set up. A console version of the same system is included too.
 
 ![Catalogue screen](docs/catalogue.png)
 
@@ -12,7 +12,7 @@ Shelfwise is a library desk app written in core Java. It runs in the browser usi
 - **Members**: register and remove members; each member can hold at most 3 items
 - **Loans view**: every active loan with days left, and overdue loans highlighted along with the fine so far
 - **Reports**: collection totals, books by genre, shelf status and pending fines
-- **Saved data**: everything is written to CSV files in `data/` and loaded again on the next start
+- **Saved data**: stored in a MySQL database (or CSV files in `data/` if MySQL isn't configured) and loaded again on the next start
 - Works on phones as well as desktops
 
 ![Reports screen](docs/reports.png)
@@ -25,7 +25,7 @@ Shelfwise is a library desk app written in core Java. It runs in the browser usi
 | Encapsulation | Private fields with getters; `Member.getBorrowedItemIds()` returns a read-only list |
 | Inheritance | `Book` and `Magazine` extend `LibraryItem` |
 | Abstraction | `LibraryItem` is an abstract class |
-| Interfaces | `Borrowable`, `Comparable<LibraryItem>`, `HttpHandler` |
+| Interfaces | `Borrowable`, `Storage`, `Comparable<LibraryItem>`, `HttpHandler` |
 | Polymorphism | `getLoanDays()`, `getType()`, `toCsv()` behave differently per subtype |
 | Static members | `Member.MAX_BORROW_LIMIT`, `Loan.FINE_PER_DAY` |
 | Enums | `Genre` |
@@ -34,6 +34,7 @@ Shelfwise is a library desk app written in core Java. It runs in the browser usi
 | Collections | `LinkedHashMap`, `ArrayList`, `Collections.unmodifiableList` |
 | Streams and lambdas | Search, filters, sorting, `groupingBy` reports |
 | Date and time API | `LocalDate` and `ChronoUnit` for due dates and fines |
+| JDBC and SQL | `DatabaseStorage`: `PreparedStatement`, batch inserts, transactions with commit and rollback, `ResultSet` mapping |
 | File I/O | `FileStorage` with `BufferedReader` and `BufferedWriter` |
 | String handling | A hand-written CSV parser (`Csv`) and JSON writer (`Json`) |
 | Networking | `com.sun.net.httpserver.HttpServer` with a small REST API |
@@ -47,43 +48,50 @@ src/com/library/
 ├── model/                       LibraryItem, Book, Magazine, Member, Loan, Genre, Borrowable
 ├── service/LibraryService.java  the library rules
 ├── exception/                   custom exceptions
-├── util/                        FileStorage, Csv, SampleData
+├── util/                        Storage, DatabaseStorage, FileStorage, StorageFactory, Csv, SampleData
 └── web/                         WebApp (server), ApiHandler (REST API), StaticHandler, Json
 web/                             index.html, style.css, app.js, logo.svg
+sql/                             schema.sql (tables), queries.sql (report queries)
+lib/                             MySQL JDBC driver goes here
 test/com/library/                LibraryServiceTest
 ```
 
 ## Running it
 
-You need Java 11 or newer. Run these commands from the project folder.
+You need Java 11 or newer.
 
-**Compile**
+### Quick start (CSV storage)
 
-```bash
-javac -d out $(find src -name "*.java")
+Windows:
 ```
-
-On Windows PowerShell:
-
-```powershell
-javac -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
+run.bat
 ```
-
-**Start the web app**
-
-```bash
-java -cp out com.library.web.WebApp
+Linux / Mac:
 ```
-
-Then open http://localhost:8080 in your browser. To use another port: `java -cp out com.library.web.WebApp 9090`.
-
-**Or use the console version**
-
-```bash
-java -cp out com.library.Main
+./run.sh
 ```
+Then open http://localhost:8080. With no database configured, data goes into CSV files in `data/`.
 
-The first start fills the library with some sample books and members. To start over, delete the `data` folder.
+### Using MySQL
+
+1. Install MySQL Server 8 or newer and note your root password.
+2. Download the JDBC driver from https://dev.mysql.com/downloads/connector/j/ (choose **Platform Independent**, ZIP). Copy the `mysql-connector-j-x.x.x.jar` file into the `lib` folder.
+3. Copy `db.properties.example` to `db.properties` and put your password in it. This file is in `.gitignore`, so it never gets uploaded.
+4. Start the app with `run.bat` or `./run.sh`. You should see:
+   ```
+   Data is stored in: MySQL database (jdbc:mysql://localhost:3306/shelfwise)
+   ```
+
+The `shelfwise` database and its tables are created automatically on the first start. The table design is in `sql/schema.sql`, and `sql/queries.sql` has report queries (overdue fines, loans per member, books per genre) you can run in MySQL Workbench or the `mysql` command line.
+
+If the database can't be reached, the app says why and carries on with CSV files.
+
+### Console version
+
+```
+java -cp "out;lib/*" com.library.Main      (Windows)
+java -cp "out:lib/*" com.library.Main      (Linux / Mac)
+```
 
 ## REST API
 
@@ -111,7 +119,7 @@ java -cp out com.library.LibraryServiceTest
 
 ## Ideas for later
 
-- Move storage to MySQL with JDBC
+- Save each change as a single SQL update instead of rewriting the tables
 - Add librarian login
 - Email reminders before the due date
 - Switch the tests to JUnit 5 and build with Maven

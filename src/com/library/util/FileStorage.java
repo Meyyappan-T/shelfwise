@@ -23,7 +23,7 @@ import java.util.List;
  * Saves and loads the library as simple CSV files.
  * Demonstrates: file I/O, try-with-resources, checked exceptions, string parsing.
  */
-public class FileStorage {
+public class FileStorage implements Storage {
 
     private final Path itemsFile;
     private final Path membersFile;
@@ -36,6 +36,7 @@ public class FileStorage {
         this.loansFile = dir.resolve("loans.csv");
     }
 
+    @Override
     public void save(LibraryService library) throws IOException {
         Files.createDirectories(itemsFile.getParent());
 
@@ -53,6 +54,7 @@ public class FileStorage {
     }
 
     /** Returns true if saved data was found and loaded. */
+    @Override
     public boolean load(LibraryService library) throws IOException {
         if (!Files.exists(itemsFile)) return false;
 
@@ -80,6 +82,11 @@ public class FileStorage {
             }
         }
         return true;
+    }
+
+    @Override
+    public String describe() {
+        return "CSV files in " + itemsFile.getParent();
     }
 
     private LibraryItem parseItem(String line) {

@@ -9,7 +9,7 @@ import com.library.model.Loan;
 import com.library.model.Magazine;
 import com.library.model.Member;
 import com.library.service.LibraryService;
-import com.library.util.FileStorage;
+import com.library.util.Storage;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
@@ -44,9 +44,9 @@ import java.util.stream.Collectors;
 public class ApiHandler implements HttpHandler {
 
     private final LibraryService library;
-    private final FileStorage storage;
+    private final Storage storage;
 
-    public ApiHandler(LibraryService library, FileStorage storage) {
+    public ApiHandler(LibraryService library, Storage storage) {
         this.library = library;
         this.storage = storage;
     }

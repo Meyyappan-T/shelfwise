@@ -1,7 +1,8 @@
 package com.library.web;
 
 import com.library.service.LibraryService;
-import com.library.util.FileStorage;
+import com.library.util.Storage;
+import com.library.util.StorageFactory;
 import com.library.util.SampleData;
 import com.sun.net.httpserver.HttpServer;
 
@@ -23,7 +24,7 @@ public class WebApp {
         int port = args.length > 0 ? Integer.parseInt(args[0]) : 8080;
 
         LibraryService library = new LibraryService();
-        FileStorage storage = new FileStorage("data");
+        Storage storage = StorageFactory.create();
         if (!storage.load(library)) {
             SampleData.fill(library);
             storage.save(library);
@@ -40,6 +41,7 @@ public class WebApp {
         server.createContext("/", new StaticHandler(webRoot));
         server.start();
 
+        System.out.println("Data is stored in: " + storage.describe());
         System.out.println("Shelfwise is running at http://localhost:" + port);
         System.out.println("Press Ctrl+C to stop.");
     }

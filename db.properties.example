@@ -1,0 +1,5 @@
+# Copy this file to db.properties and fill in your MySQL password.
+# db.properties is ignored by git, so your password never gets uploaded.
+db.url=jdbc:mysql://localhost:3306/shelfwise?createDatabaseIfNotExist=true
+db.user=root
+db.password=YOUR_PASSWORD_HERE

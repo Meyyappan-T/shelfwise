@@ -17,11 +17,14 @@ import java.nio.file.Paths;
  *
  *   java -cp out com.library.web.WebApp          (port 8080)
  *   java -cp out com.library.web.WebApp 9090     (another port)
+ *   java -cp out com.library.web.WebApp 8080 0.0.0.0
+ *        (accept connections from other machines, e.g. on a cloud server)
  */
 public class WebApp {
 
     public static void main(String[] args) throws IOException {
         int port = args.length > 0 ? Integer.parseInt(args[0]) : 8080;
+        String host = args.length > 1 ? args[1] : "localhost";
 
         LibraryService library = new LibraryService();
         Storage storage = StorageFactory.create();
@@ -36,13 +39,18 @@ public class WebApp {
             return;
         }
 
-        HttpServer server = HttpServer.create(new InetSocketAddress("localhost", port), 0);
+        HttpServer server = HttpServer.create(new InetSocketAddress(host, port), 0);
         server.createContext("/api", new ApiHandler(library, storage));
         server.createContext("/", new StaticHandler(webRoot));
         server.start();
 
         System.out.println("Data is stored in: " + storage.describe());
-        System.out.println("Shelfwise is running at http://localhost:" + port);
+        if (host.equals("0.0.0.0")) {
+            System.out.println("Shelfwise is running on port " + port
+                    + ". Open http://<this-machine's-public-IP>:" + port);
+        } else {
+            System.out.println("Shelfwise is running at http://" + host + ":" + port);
+        }
         System.out.println("Press Ctrl+C to stop.");
     }
 }

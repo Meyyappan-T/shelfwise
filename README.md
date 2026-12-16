@@ -93,6 +93,23 @@ java -cp "out;lib/*" com.library.Main      (Windows)
 java -cp "out:lib/*" com.library.Main      (Linux / Mac)
 ```
 
+## Deploying on AWS EC2
+
+The app runs on a free-tier EC2 instance with nothing but Java and Git installed.
+
+1. Launch an **Amazon Linux 2023** instance (t2.micro or t3.micro). In the security group, allow **SSH (22)** and add a **Custom TCP rule for port 8080** from anywhere.
+2. Connect with **EC2 Instance Connect** and run:
+   ```bash
+   sudo dnf install -y java-21-amazon-corretto-devel git
+   git clone https://github.com/Meyyappan-T/shelfwise.git
+   cd shelfwise
+   chmod +x run.sh
+   nohup ./run.sh 8080 0.0.0.0 > app.log 2>&1 &
+   ```
+3. Open `http://<instance-public-IP>:8080` in a browser.
+
+The second argument `0.0.0.0` makes the server accept connections from outside the machine; on your own PC the default (`localhost`) keeps it private. To stop the app, run `pkill -f WebApp`. Stop the instance from the EC2 console when you're not using it.
+
 ## REST API
 
 | Method | Path | Body / query |
